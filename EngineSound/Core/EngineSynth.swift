@@ -73,6 +73,10 @@ final class EngineSynth {
     private var wantsToRun = false
     private var isFadingOut = false
     private var observers: [NSObjectProtocol] = []
+    private var isInterrupted = false
+    /// Called on the main queue when the engine could not be restarted after an interruption or
+    /// route change. The synth is fully stopped by then.
+    var onRestartFailure: ((Error) -> Void)?
 
     var isRunning: Bool { wantsToRun && engine.isRunning }
 
@@ -108,6 +112,11 @@ final class EngineSynth {
             loopPeaks.append(Self.peak(of: buffer))
         }
         popBuffers = try profile.popSamples.map { try Self.loadBuffer(profile: profile, file: $0) }
+        // One pop player with one connection format: a differing file would throw in scheduleBuffer.
+        if let format = popBuffers.first?.format,
+           let odd = zip(profile.popSamples, popBuffers).first(where: { $0.1.format != format }) {
+            throw SynthError.unreadableFile(odd.0)
+        }
         engine.attach(popPlayer)
         if let format = popBuffers.first?.format {
             engine.connect(popPlayer, to: engine.mainMixerNode, format: format)
@@ -140,6 +149,11 @@ final class EngineSynth {
 
     /// Starts playback, fading in from silence over a few frames of `update`.
     func start() throws {
+        if wantsToRun, engine.isRunning {
+            // Restarted mid fade-out: keep the current level and fade back up, no reset click.
+            isFadingOut = false
+            return
+        }
         wantsToRun = true
         isFadingOut = false
         smoothedVolume.value = 0
@@ -155,6 +169,12 @@ final class EngineSynth {
     /// `isRunning` stays true until the fade has finished.
     func fadeOutAndStop() {
         guard wantsToRun else { return }
+        guard engine.isRunning else {
+            // Interrupted (call, Siri): nothing is sounding and no `update` will finish a fade.
+            // Stop now, or the end of the interruption would bring the sound back.
+            stop()
+            return
+        }
         isFadingOut = true
     }
 
@@ -162,6 +182,7 @@ final class EngineSynth {
     func stop() {
         wantsToRun = false
         isFadingOut = false
+        isInterrupted = false
         voices.forEach { $0.player.stop() }
         popPlayer.stop()
         engine.stop()
@@ -199,8 +220,9 @@ final class EngineSynth {
         observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: session,
                                             queue: .main) { [weak self] note in
             guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-                  AVAudioSession.InterruptionType(rawValue: raw) == .ended else { return }
-            self?.restartIfNeeded()
+                  let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            self?.isInterrupted = type == .began
+            if type == .ended { self?.restartIfNeeded() }
         })
         observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session,
                                             queue: .main) { [weak self] _ in
@@ -212,10 +234,23 @@ final class EngineSynth {
         })
     }
 
-    private func restartIfNeeded() {
-        guard wantsToRun, !engine.isRunning else { return }
-        try? configureSession()
-        try? startEngineAndPlayers()
+    /// Restarts after an interruption or route change if playback is still wanted.
+    func restartIfNeeded() {
+        // During a call the route often changes too; a restart then would fail and stop playback
+        // for good. Wait for the interruption to end.
+        guard wantsToRun, !engine.isRunning, !isInterrupted else { return }
+        do {
+            if case .realtime = mode { try configureSession() }
+            try startEngineAndPlayers()
+        } catch {
+            stop()
+            onRestartFailure?(error)
+        }
+    }
+
+    /// Halts the engine the way an audio interruption does: playback is still wanted.
+    func suspendForInterruption() {
+        engine.stop()
     }
 
     // MARK: Control

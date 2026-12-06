@@ -77,6 +77,12 @@ final class EngineController {
         guard !isPlaying else { return }
         do {
             let synth = try self.synth ?? makeSynth(profile)
+            synth.onRestartFailure = { [weak self] error in
+                MainActor.assumeIsolated {
+                    self?.isPlaying = false
+                    self?.lastError = String(describing: error)
+                }
+            }
             synth.volume = volume
             self.synth = synth
             try synth.start()
@@ -94,6 +100,18 @@ final class EngineController {
         guard isPlaying else { return }
         isPlaying = false
         synth?.fadeOutAndStop()
+        // No fade to wait for (interrupted, or no display link): settle immediately.
+        if !(synth?.isRunning ?? false) { tick(dt: 0) }
+    }
+
+    /// Engine off: the simulated car is parked again, so the next start begins from idle.
+    private func resetSimulation() {
+        provider.reset()
+        drivetrain = Drivetrain(profile: profile)
+        rpm = profile.idleRPM
+        gear = 0
+        load = 0
+        speedKmh = 0
     }
 
     func toggle() {
@@ -115,6 +133,7 @@ final class EngineController {
         if !isPlaying, !(synth?.isRunning ?? false) {
             displayLink?.invalidate()
             displayLink = nil
+            resetSimulation()
         }
     }
 

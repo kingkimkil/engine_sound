@@ -39,7 +39,7 @@ struct ShiftLights: View {
                 SlantedRectangle(slant: 4, cornerRadius: 1.5)
                     .fill(isOn ? color : Theme.carbon3)
                     .overlay(SlantedRectangle(slant: 4, cornerRadius: 1.5)
-                        .strokeBorder(isOn ? Color.white.opacity(0.25) : Theme.hairline, lineWidth: 0.5))
+                        .strokeBorder(isOn ? Theme.highlight.opacity(0.25) : Theme.hairline, lineWidth: 0.5))
                     .shadow(color: color.opacity(isOn ? 0.7 : 0), radius: 5)
             }
         }

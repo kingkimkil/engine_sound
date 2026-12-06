@@ -39,8 +39,4 @@ enum Ease {
     static func inOutCubic(_ x: Double) -> Double {
         x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2
     }
-    static func outBack(_ x: Double) -> Double {
-        let c1 = 1.70158, c3 = c1 + 1
-        return 1 + c3 * pow(x - 1, 3) + c1 * pow(x - 1, 2)
-    }
 }

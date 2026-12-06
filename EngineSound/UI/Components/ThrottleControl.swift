@@ -53,7 +53,7 @@ struct ThrottleControl: View {
                             p.move(to: CGPoint(x: dx + slant * 0.85, y: h * 0.18))
                             p.addLine(to: CGPoint(x: dx + slant * 0.15, y: h * 0.82))
                         }
-                        .stroke(Color.white.opacity(value * 4 >= Double(k) ? 0.4 : 0.12), lineWidth: 1.5)
+                        .stroke(Theme.highlight.opacity(value * 4 >= Double(k) ? 0.4 : 0.12), lineWidth: 1.5)
                     }
                     // Grip: a bright slanted edge riding the fill front
                     let gx = min(max(x, 4), travel - 4)
@@ -61,7 +61,7 @@ struct ThrottleControl: View {
                         p.move(to: CGPoint(x: gx + slant - 1, y: 5))
                         p.addLine(to: CGPoint(x: gx + 1, y: h - 5))
                     }
-                    .stroke(Color.white, style: StrokeStyle(lineWidth: isDragging ? 5 : 4, lineCap: .round))
+                    .stroke(Theme.highlight, style: StrokeStyle(lineWidth: isDragging ? 5 : 4, lineCap: .round))
                     .shadow(color: Theme.heat.opacity(isDragging ? 0.9 : 0.6), radius: isDragging ? 10 : 6)
                     .opacity(isEnabled ? (value > 0.005 || isDragging ? 1 : 0.55) : 0.4)
                     // Speed-line hint at rest

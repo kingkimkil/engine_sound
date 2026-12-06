@@ -8,17 +8,8 @@ import SwiftUI
 struct SplashView: View {
     var onFinished: () -> Void
 
-    /// Debug/screenshot hook: render a fixed point of the timeline and never finish.
-    var frozenAt: Double?
-
     init(onFinished: @escaping () -> Void) {
         self.onFinished = onFinished
-        self.frozenAt = nil
-    }
-
-    init(frozenAt: Double) {
-        self.onFinished = {}
-        self.frozenAt = frozenAt
     }
 
     /// Point size of the mark. Must equal the LaunchLogo image's 1x size (200 pt).
@@ -29,9 +20,8 @@ struct SplashView: View {
     @State private var peaked = false
 
     var body: some View {
-        TimelineView(.animation(paused: frozenAt != nil)) { tl in
-            let t = frozenAt ?? tl.date.timeIntervalSince(start)
-            frame(at: t)
+        TimelineView(.animation) { tl in
+            frame(at: tl.date.timeIntervalSince(start))
         }
         .background(Theme.carbon0)
         .ignoresSafeArea()
@@ -40,7 +30,6 @@ struct SplashView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Brand.spokenName)
         .task {
-            guard frozenAt == nil else { return }
             start = Date()
             if !reduceMotion {
                 try? await Task.sleep(for: .seconds(Motion.Splash.sweepUp.upperBound))
@@ -123,7 +112,7 @@ private struct SplashStreaks: View {
                 let x = -len + (sz.width + len * 2) * Ease.inOutCubic(p)
                 let y = sz.height / 2 + sz.height * l.y * 0.5
                 let rect = CGRect(x: x - len, y: y, width: len, height: l.white ? 1.5 : 3)
-                let color = l.white ? Color.white.opacity(0.35) : Theme.redline.opacity(0.75)
+                let color = l.white ? Theme.highlight.opacity(0.35) : Theme.redline.opacity(0.75)
                 ctx.fill(Path(rect), with: .linearGradient(
                     Gradient(colors: [color.opacity(0), color]),
                     startPoint: CGPoint(x: rect.minX, y: y), endPoint: CGPoint(x: rect.maxX, y: y)))

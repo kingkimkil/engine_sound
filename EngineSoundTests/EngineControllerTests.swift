@@ -33,6 +33,7 @@ final class EngineControllerTests: XCTestCase {
     func testSimulatedDriveGainsSpeedAndShifts() throws {
         let c = try makeController()
         c.mode = .simulatedDrive
+        c.start() // the simulated car only moves while the engine is running
         c.throttle = 1
         var gears = Set<Int>()
         for _ in 0..<(60 * 10) {
@@ -88,5 +89,64 @@ final class EngineControllerTests: XCTestCase {
         XCTAssertEqual(snapshot.speedKmh, c.speedKmh)
         XCTAssertGreaterThan(snapshot.speedKmh, 10)
         c.stop()
+    }
+
+    /// Stopping while the audio engine is interrupted (call, Siri) must stop for good: the end of
+    /// the interruption must not bring the sound back behind a STANDBY dashboard.
+    func testStopDuringInterruptionDoesNotResumeLater() throws {
+        var synth: EngineSynth?
+        let profile = try TestProfiles.v8()
+        let c = EngineController(profile: profile, makeSynth: {
+            let made = try EngineSynth(profile: $0, mode: .offline(sampleRate: 44100, maximumFrameCount: 4096), seed: 1)
+            synth = made
+            return made
+        }, usesDisplayLink: false)
+        c.start()
+        let engine = try XCTUnwrap(synth)
+        XCTAssertTrue(engine.isRunning)
+
+        // Interrupted while playing, then the interruption ends: playback resumes.
+        engine.suspendForInterruption()
+        XCTAssertFalse(engine.isRunning)
+        engine.restartIfNeeded()
+        XCTAssertTrue(engine.isRunning)
+
+        // Interrupted, the user taps STOP, then the interruption ends: stays stopped.
+        engine.suspendForInterruption()
+        c.stop()
+        XCTAssertFalse(c.isPlaying)
+        engine.restartIfNeeded()
+        XCTAssertFalse(engine.isRunning)
+    }
+
+    /// Stopping in drive mode parks the simulated car; the dashboard does not keep a stale gear.
+    func testStoppingResetsTheSimulatedCar() throws {
+        let c = try makeController()
+        c.mode = .simulatedDrive
+        c.start()
+        c.throttle = 1
+        for _ in 0..<(60 * 6) { c.tick(dt: 1.0 / 60) }
+        XCTAssertGreaterThan(c.speedKmh, 20)
+        XCTAssertGreaterThan(c.gear, 0)
+
+        c.stop()
+        var stopped = DashboardSnapshot(c)
+        XCTAssertEqual(stopped.gear, 0)
+        XCTAssertEqual(stopped.speedKmh, 0)
+        for _ in 0..<(60 * 2) { c.tick(dt: 1.0 / 60) } // fade-out completes
+        XCTAssertEqual(c.speedKmh, 0)
+        XCTAssertEqual(c.gear, 0)
+        XCTAssertEqual(c.rpm, 800)
+
+        // Tapping START again during a fade keeps playing instead of resetting.
+        c.start()
+        for _ in 0..<30 { c.tick(dt: 1.0 / 60) }
+        c.stop()
+        c.start()
+        XCTAssertTrue(c.isPlaying)
+        for _ in 0..<60 { c.tick(dt: 1.0 / 60) }
+        XCTAssertTrue(c.isPlaying)
+        stopped = DashboardSnapshot(c)
+        XCTAssertTrue(stopped.isPlaying)
     }
 }

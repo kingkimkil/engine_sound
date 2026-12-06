@@ -108,7 +108,7 @@ struct SafetyNoticeView: View {
         } label: {
             Text("확인했습니다")
                 .font(.system(.headline, weight: .heavy))
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.highlight)
                 .frame(maxWidth: .infinity, minHeight: 58)
                 .background(SlantedRectangle(slant: 12, cornerRadius: 4).fill(Theme.ignitionGradient))
                 .glow(Theme.redline, radius: 12)

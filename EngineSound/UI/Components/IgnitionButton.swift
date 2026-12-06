@@ -24,7 +24,7 @@ struct IgnitionButton: View {
                         var p = Path()
                         p.move(to: TachGeometry.point(center: c, radius: r - 3, angle: a))
                         p.addLine(to: TachGeometry.point(center: c, radius: r - 7, angle: a))
-                        ctx.stroke(p, with: .color(.white.opacity(0.10)), lineWidth: 1)
+                        ctx.stroke(p, with: .color(Theme.highlight.opacity(0.10)), lineWidth: 1)
                     }
                 }
                 // Status ring
@@ -36,7 +36,7 @@ struct IgnitionButton: View {
                 // Core
                 Circle()
                     .fill(isRunning ? AnyShapeStyle(Theme.ignitionGradient) : AnyShapeStyle(Theme.carbon1))
-                    .overlay(Circle().strokeBorder(.white.opacity(isRunning ? 0.25 : 0.06), lineWidth: 1))
+                    .overlay(Circle().strokeBorder(Theme.highlight.opacity(isRunning ? 0.25 : 0.06), lineWidth: 1))
                     .padding(15)
                 VStack(spacing: 2) {
                     Image(systemName: "power")
@@ -50,7 +50,7 @@ struct IgnitionButton: View {
                         .tracking(1.2)
                         .opacity(0.75)
                 }
-                .foregroundStyle(isRunning ? Color.white : Theme.textPrimary)
+                .foregroundStyle(isRunning ? Theme.highlight : Theme.textPrimary)
                 .padding(.horizontal, 20)
             }
             .frame(width: d, height: d)

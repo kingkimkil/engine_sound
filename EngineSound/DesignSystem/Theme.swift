@@ -11,6 +11,8 @@ enum Theme {
     static let carbon3 = Color(hex: 0x1E2128)   // unlit gauge segments, tracks
     static let hairline = Color.white.opacity(0.09)
     static let hairlineStrong = Color.white.opacity(0.16)
+    /// Pure white for specular edges, needles and text on the hot accent.
+    static let highlight = Color.white
 
     // MARK: Text (contrast vs carbon0: primary 18:1, secondary 7.6:1, tertiary 3.4:1 — decorative only)
     static let textPrimary = Color(hex: 0xF4F5F7)

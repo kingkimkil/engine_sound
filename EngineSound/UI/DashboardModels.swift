@@ -66,12 +66,4 @@ struct DashboardSnapshot: Equatable, Sendable {
     }
 
     var isAtRedline: Bool { rpm >= redlineRPM - 1 }
-
-    /// "N" or the gear number.
-    var gearLabel: String { gear <= 0 ? "N" : "\(gear)" }
-
-    static let preview = DashboardSnapshot(
-        engineName: "V8", cylinders: 8, rpm: 850, idleRPM: 850, redlineRPM: 7000,
-        gear: 0, speedKmh: 0, isPlaying: false
-    )
 }

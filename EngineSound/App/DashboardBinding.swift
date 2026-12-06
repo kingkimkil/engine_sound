@@ -19,7 +19,8 @@ extension DriveMode {
 }
 
 extension DashboardSnapshot {
-    /// What the dashboard shows for the controller's current state. A stopped engine reads 0 rpm.
+    /// What the dashboard shows for the controller's current state. A stopped engine reads
+    /// 0 rpm, neutral and 0 km/h, including while the sound is still fading out.
     @MainActor
     init(_ controller: EngineController) {
         self.init(engineName: controller.profile.name,
@@ -27,8 +28,8 @@ extension DashboardSnapshot {
                   rpm: controller.isPlaying ? controller.rpm : 0,
                   idleRPM: controller.profile.idleRPM,
                   redlineRPM: controller.profile.redlineRPM,
-                  gear: controller.gear,
-                  speedKmh: controller.speedKmh,
+                  gear: controller.isPlaying ? controller.gear : 0,
+                  speedKmh: controller.isPlaying ? controller.speedKmh : 0,
                   isPlaying: controller.isPlaying)
     }
 }

@@ -82,6 +82,12 @@ final class ManualSpeedProvider: SpeedProvider {
         return sample
     }
 
+    /// Back to a standstill (the throttle and mode are the user's and stay as they are).
+    func reset() {
+        speed = 0
+        acceleration = 0
+    }
+
     private var sample: SpeedSample {
         SpeedSample(speed: speed, acceleration: acceleration, throttle: throttle, isNeutral: mode == .neutralRev)
     }
