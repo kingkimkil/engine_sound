@@ -1,0 +1,9 @@
+.DS_Store
+.omc/
+.remember/
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+xcuserdata/
+__pycache__/
