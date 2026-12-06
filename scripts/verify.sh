@@ -4,7 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DESTINATION="${VERIFY_DESTINATION:-platform=iOS Simulator,name=iPhone 18 Pro}"
-DERIVED="${VERIFY_DERIVED_DATA:-build/DerivedData}"
+# Build products live outside the project folder: cloud-synced folders (Dropbox, iCloud) attach
+# extended attributes that make codesign reject the test bundle.
+DERIVED="${VERIFY_DERIVED_DATA:-$HOME/Library/Developer/Xcode/DerivedData/EngineSound-verify}"
 
 if [ ! -f project.yml ]; then
   echo "error: project.yml missing (XcodeGen spec not created yet)" >&2
@@ -18,5 +20,4 @@ xcodebuild test \
   -scheme EngineSound \
   -destination "$DESTINATION" \
   -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO \
   -quiet 2>&1 | grep -Ev '^\s*$' | tail -n 200

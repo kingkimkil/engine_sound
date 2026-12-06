@@ -1,0 +1,138 @@
+{
+  "id": "v8",
+  "name": "V8",
+  "cylinders": 8,
+  "idleRPM": 800,
+  "redlineRPM": 7000,
+  "gearRatios": [
+    3.8,
+    2.3,
+    1.6,
+    1.2,
+    1.0,
+    0.82
+  ],
+  "finalDrive": 3.4,
+  "shiftUpRPM": {
+    "low": 2500,
+    "high": 6500
+  },
+  "shiftDownRPM": 1300,
+  "tireRadius": 0.33,
+  "loops": [
+    {
+      "rpm": 800,
+      "load": true,
+      "file": "v8_800_on.caf"
+    },
+    {
+      "rpm": 800,
+      "load": false,
+      "file": "v8_800_off.caf"
+    },
+    {
+      "rpm": 1000,
+      "load": true,
+      "file": "v8_1000_on.caf"
+    },
+    {
+      "rpm": 1000,
+      "load": false,
+      "file": "v8_1000_off.caf"
+    },
+    {
+      "rpm": 1250,
+      "load": true,
+      "file": "v8_1250_on.caf"
+    },
+    {
+      "rpm": 1250,
+      "load": false,
+      "file": "v8_1250_off.caf"
+    },
+    {
+      "rpm": 1550,
+      "load": true,
+      "file": "v8_1550_on.caf"
+    },
+    {
+      "rpm": 1550,
+      "load": false,
+      "file": "v8_1550_off.caf"
+    },
+    {
+      "rpm": 1950,
+      "load": true,
+      "file": "v8_1950_on.caf"
+    },
+    {
+      "rpm": 1950,
+      "load": false,
+      "file": "v8_1950_off.caf"
+    },
+    {
+      "rpm": 2450,
+      "load": true,
+      "file": "v8_2450_on.caf"
+    },
+    {
+      "rpm": 2450,
+      "load": false,
+      "file": "v8_2450_off.caf"
+    },
+    {
+      "rpm": 3050,
+      "load": true,
+      "file": "v8_3050_on.caf"
+    },
+    {
+      "rpm": 3050,
+      "load": false,
+      "file": "v8_3050_off.caf"
+    },
+    {
+      "rpm": 3800,
+      "load": true,
+      "file": "v8_3800_on.caf"
+    },
+    {
+      "rpm": 3800,
+      "load": false,
+      "file": "v8_3800_off.caf"
+    },
+    {
+      "rpm": 4750,
+      "load": true,
+      "file": "v8_4750_on.caf"
+    },
+    {
+      "rpm": 4750,
+      "load": false,
+      "file": "v8_4750_off.caf"
+    },
+    {
+      "rpm": 5900,
+      "load": true,
+      "file": "v8_5900_on.caf"
+    },
+    {
+      "rpm": 5900,
+      "load": false,
+      "file": "v8_5900_off.caf"
+    },
+    {
+      "rpm": 7000,
+      "load": true,
+      "file": "v8_7000_on.caf"
+    },
+    {
+      "rpm": 7000,
+      "load": false,
+      "file": "v8_7000_off.caf"
+    }
+  ],
+  "popSamples": [
+    "pop1.caf",
+    "pop2.caf"
+  ]
+}

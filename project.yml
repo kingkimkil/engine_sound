@@ -1,0 +1,75 @@
+name: EngineSound
+options:
+  bundleIdPrefix: app.enssa
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  EngineSound:
+    type: application
+    platform: iOS
+    sources:
+      - path: EngineSound
+        excludes:
+          - "Resources/Engines"
+          - "Resources/Engines/**"
+          - "App/Info.plist"
+      # Folder reference: lands in the bundle as Engines/<engineId>/..., where
+      # EngineProfileLoader looks for profiles.
+      - path: EngineSound/Resources/Engines
+        type: folder
+        buildPhase: resources
+    info:
+      path: EngineSound/App/Info.plist
+      properties:
+        CFBundleDisplayName: enssa
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIBackgroundModes: [audio]
+        NSLocationWhenInUseUsageDescription: 주행 속도에 맞춰 엔진 소리를 내기 위해 위치 정보를 사용합니다.
+        NSMicrophoneUsageDescription: 커스텀 엔진을 만들 때 엔진 소리를 녹음하기 위해 마이크를 사용합니다.
+        NSMotionUsageDescription: 가속과 감속을 빠르게 감지해 엔진 소리에 반영하기 위해 동작 정보를 사용합니다.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
+          UIImageRespectsSafeAreaInsets: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.enssa.enginesound
+        PRODUCT_NAME: EngineSound
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+  EngineSoundTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: EngineSoundTests
+    dependencies:
+      - target: EngineSound
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.enssa.enginesound.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  EngineSound:
+    build:
+      targets:
+        EngineSound: all
+        EngineSoundTests: [test]
+    test:
+      config: Debug
+      targets:
+        - EngineSoundTests
+    run:
+      config: Debug
